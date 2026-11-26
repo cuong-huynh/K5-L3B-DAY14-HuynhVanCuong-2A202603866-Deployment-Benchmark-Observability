@@ -1,0 +1,28 @@
+name: Eval quality gate
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install -r 06-lab-complete/benchmark-observability/develop/requirements.txt
+      - name: Start agent v2
+        working-directory: 06-lab-complete/benchmark-observability/develop
+        run: |
+          AGENT_VERSION=v2 PORT=8002 python app.py &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8002/health && break
+            sleep 1
+          done
+      - name: Quality gate (exit 1 blocks merge)
+        working-directory: 06-lab-complete/benchmark-observability/develop
+        run: |
+          python eval/run_eval.py --url http://localhost:8002 \
+            --baseline reports/eval_v2_fixed.json --min-accuracy 1.0
