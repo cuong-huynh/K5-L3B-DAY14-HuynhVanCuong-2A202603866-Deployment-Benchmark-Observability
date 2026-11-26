@@ -2,32 +2,37 @@
 
 ## Public URL
 
-*(điền sau khi deploy)*  
-`https://________________.up.railway.app`
+`https://agent-production-3e512c49.up.railway.app`
 
 ## Platform
 
-Railway (ưu tiên) — config: `06-lab-complete/railway.toml`  
-Backup: Render Blueprint — `06-lab-complete/render.yaml`
+Railway — project `K5-L3B-DAY14-agent`  
+Config: `06-lab-complete/railway.toml`  
+Backup Blueprint: `06-lab-complete/render.yaml`
 
-## Cách deploy (Railway)
+Dashboard: https://railway.com/project/9007b2c2-5070-480f-8617-2cec5f1442eb
+
+## Cách deploy (đã chạy)
 
 ```bash
 cd 06-lab-complete
 railway login
-railway init
-railway add --database redis   # hoặc tạo Redis trên dashboard
-railway variables set AGENT_API_KEY=your-secret-key ENVIRONMENT=production
-# gắn REDIS_URL của Redis service vào service agent
-railway up
-railway domain
+railway init --name K5-L3B-DAY14-agent
+railway add --database redis
+railway add --service agent
+railway service link agent
+railway variable set AGENT_API_KEY=lab-day14-secret-key ENVIRONMENT=production \
+  RATE_LIMIT_PER_MINUTE=60 DAILY_BUDGET_USD=10
+railway variable set 'REDIS_URL=${{Redis.REDIS_URL}}'
+railway up --service agent
+railway domain --service agent
 ```
 
-## Test Commands (CP6)
+## Test Commands (CP6) — đã verify
 
 ```bash
-export BASE="https://YOUR-APP.up.railway.app"
-export AGENT_API_KEY="your-secret-key"
+export BASE="https://agent-production-3e512c49.up.railway.app"
+export AGENT_API_KEY="lab-day14-secret-key"
 
 curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/health"     # 200
 curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/ready"      # 200
@@ -38,24 +43,24 @@ curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" \
   -d '{"question":"Hello"}'   # 200
 ```
 
+Kết quả thực tế: health 200 · ready 200 · ask không key 401 · ask có key 200.
+
 ## Environment Variables Set
 
 - `PORT` (platform inject)
-- `REDIS_URL`
-- `AGENT_API_KEY`
+- `REDIS_URL` (reference `${{Redis.REDIS_URL}}`)
+- `AGENT_API_KEY=lab-day14-secret-key`
 - `ENVIRONMENT=production`
-- `RATE_LIMIT_PER_MINUTE`
-- `DAILY_BUDGET_USD`
-- `LOG_LEVEL` (nếu dùng)
+- `RATE_LIMIT_PER_MINUTE=60`
+- `DAILY_BUDGET_USD=10`
 
 ## Screenshots
 
-- `screenshots/dashboard.png` — *(sau deploy)*
-- `screenshots/running.png` — *(sau deploy)*
-- `screenshots/test.png` — *(sau deploy)*
+- `screenshots/dashboard.png` — Railway project dashboard
+- `screenshots/running.png` — agent service SUCCESS / live
+- `screenshots/test.png` — CP6 curl/API smoke test
 
 ## Trạng thái hiện tại
 
-- Code Part 6 sẵn sàng deploy (`railway.toml` / `render.yaml` đạt static check).
-- CLI Railway đã cài (`railway 5.75.0`) nhưng **chưa login** trên máy này → chưa có public URL.
-- Sau khi bạn chạy `railway login` + `railway up`, cập nhật URL và 3 ảnh deploy ở trên.
+- Deploy SUCCESS trên Railway (service `agent` + Redis).
+- Public URL live và 4 smoke test CP6 đều đúng.

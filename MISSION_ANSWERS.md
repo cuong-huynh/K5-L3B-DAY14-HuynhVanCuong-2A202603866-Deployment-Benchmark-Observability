@@ -127,7 +127,8 @@ Deploy agent Part 6 (`06-lab-complete/`), không deploy mẫu `03-cloud-deployme
 
 ### Public URL
 
-Xem `DEPLOYMENT.md` — cần `railway login` (hoặc Render Blueprint) trên máy cá nhân rồi `railway up` từ `06-lab-complete/`.
+`https://agent-production-3e512c49.up.railway.app`  
+Chi tiết + lệnh smoke test: `DEPLOYMENT.md`. Deploy Railway project `K5-L3B-DAY14-agent` (service `agent` + Redis).
 
 ---
 
@@ -244,4 +245,4 @@ Ghi chú K5 README #2: để tiêu chí 11 runtime SIGTERM thành ✅ (PASS **12
 
 | Công cụ | Dùng để làm gì | Tự kiểm tra thế nào |
 |---------|----------------|---------------------|
-| Cursor Agent | CP1–CP8: Part 6 agent, load/eval, observability stack, báo cáo | `check_production_ready` 11/12; JSON/CSV số khớp `BENCHMARK_REPORT`; alert firing + Jaeger/Grafana screenshots |
+| Cursor Agent | CP1–CP8: Part 6 agent, load/eval, observability, Railway deploy | `check_production_ready` 11/12; public URL live; JSON/CSV khớp `BENCHMARK_REPORT`; Grafana/Jaeger/Prometheus screenshots |
